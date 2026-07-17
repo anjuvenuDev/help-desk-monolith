@@ -1,0 +1,253 @@
+{
+  "role": "customer",
+  "tickets": [
+    {
+      "id": "TCK-1006",
+      "title": "wifi",
+      "customer": "Maya Rao",
+      "category": "Network",
+      "priority": "medium",
+      "status": "open",
+      "assignedTo": "Maya Rao",
+      "description": "wifi not working",
+      "createdAt": "2026-07-17T08:17:22.157642+00:00",
+      "updatedAt": "2026-07-17T08:19:05.437676+00:00",
+      "comments": [
+        {
+          "by": "Maya Rao",
+          "role": "customer",
+          "message": "urgent",
+          "at": "2026-07-17T08:18:10.933977+00:00"
+        },
+        {
+          "by": "Noah Chen",
+          "role": "agent",
+          "message": "within a week",
+          "at": "2026-07-17T08:19:05.437653+00:00"
+        }
+      ],
+      "history": [
+        {
+          "by": "Maya Rao",
+          "message": "Created medium priority ticket",
+          "at": "2026-07-17T08:17:22.157675+00:00"
+        },
+        {
+          "by": "Maya Rao",
+          "message": "Added a comment",
+          "at": "2026-07-17T08:18:10.934009+00:00"
+        },
+        {
+          "by": "Noah Chen",
+          "message": "Added a comment",
+          "at": "2026-07-17T08:19:05.437684+00:00"
+        }
+      ]
+    },
+    {
+      "id": "TCK-1005",
+      "title": "wifi problem",
+      "customer": "Maya Rao",
+      "category": "Network",
+      "priority": "medium",
+      "status": "open",
+      "assignedTo": "Ava Patel",
+      "description": "wifi is slow",
+      "createdAt": "2026-07-17T08:16:28.832290+00:00",
+      "updatedAt": "2026-07-17T08:16:59.194187+00:00",
+      "comments": [],
+      "history": [
+        {
+          "by": "Maya Rao",
+          "message": "Created medium priority ticket",
+          "at": "2026-07-17T08:16:28.832306+00:00"
+        },
+        {
+          "by": "Priya Shah",
+          "message": "Removed assignment",
+          "at": "2026-07-17T08:16:44.078320+00:00"
+        },
+        {
+          "by": "Priya Shah",
+          "message": "Assigned ticket to Ava Patel",
+          "at": "2026-07-17T08:16:59.194218+00:00"
+        }
+      ]
+    },
+    {
+      "id": "TCK-1001",
+      "title": "Cannot access payroll portal",
+      "customer": "Maya Rao",
+      "category": "Account",
+      "priority": "urgent",
+      "status": "in progress",
+      "assignedTo": "Noah Chen",
+      "description": "Login succeeds, but the payroll dashboard returns a permission error for every payroll period.",
+      "createdAt": "2026-07-17T01:01:05.643635+00:00",
+      "updatedAt": "2026-07-17T07:31:05.643708+00:00",
+      "comments": [
+        {
+          "by": "Maya Rao",
+          "role": "customer",
+          "message": "Payroll approval is blocked for today's run.",
+          "at": "2026-07-17T01:07:05.643717+00:00"
+        },
+        {
+          "by": "Noah Chen",
+          "role": "agent",
+          "message": "I found the role sync failure and am refreshing the entitlement cache.",
+          "at": "2026-07-17T07:31:05.643725+00:00"
+        }
+      ],
+      "history": [
+        {
+          "by": "Maya Rao",
+          "message": "Created urgent ticket",
+          "at": "2026-07-17T01:01:05.643732+00:00"
+        },
+        {
+          "by": "Priya Shah",
+          "message": "Assigned ticket to Noah Chen",
+          "at": "2026-07-17T01:25:05.643738+00:00"
+        },
+        {
+          "by": "Noah Chen",
+          "message": "Moved status from open to in progress",
+          "at": "2026-07-17T01:43:05.643744+00:00"
+        }
+      ]
+    },
+    {
+      "id": "TCK-1002",
+      "title": "VPN disconnects during large file upload",
+      "customer": "Ravi Menon",
+      "category": "Network",
+      "priority": "high",
+      "status": "open",
+      "assignedTo": "",
+      "description": "The VPN client disconnects after two or three minutes when uploading design archives larger than 500 MB.",
+      "createdAt": "2026-07-16T12:43:05.643753+00:00",
+      "updatedAt": "2026-07-16T12:43:05.643759+00:00",
+      "comments": [
+        {
+          "by": "Ravi Menon",
+          "role": "customer",
+          "message": "This started after the endpoint client update.",
+          "at": "2026-07-16T12:49:05.643764+00:00"
+        }
+      ],
+      "history": [
+        {
+          "by": "Ravi Menon",
+          "message": "Created high priority ticket",
+          "at": "2026-07-16T12:43:05.643770+00:00"
+        }
+      ]
+    },
+    {
+      "id": "TCK-1003",
+      "title": "Invoice email has wrong tax label",
+      "customer": "Lena Ortiz",
+      "category": "Billing",
+      "priority": "medium",
+      "status": "resolved",
+      "assignedTo": "Ava Patel",
+      "description": "Automated invoices show an outdated tax label for enterprise customers in the southern region.",
+      "createdAt": "2026-07-15T23:13:05.643777+00:00",
+      "updatedAt": "2026-07-17T05:43:05.643782+00:00",
+      "comments": [
+        {
+          "by": "Ava Patel",
+          "role": "agent",
+          "message": "Template corrected and verified against the billing preview.",
+          "at": "2026-07-17T05:43:05.643788+00:00"
+        }
+      ],
+      "history": [
+        {
+          "by": "Lena Ortiz",
+          "message": "Created medium priority ticket",
+          "at": "2026-07-15T23:13:05.643793+00:00"
+        },
+        {
+          "by": "Ava Patel",
+          "message": "Moved status from open to in progress",
+          "at": "2026-07-16T05:13:05.643799+00:00"
+        },
+        {
+          "by": "Ava Patel",
+          "message": "Moved status from in progress to resolved",
+          "at": "2026-07-17T05:43:05.643805+00:00"
+        }
+      ]
+    },
+    {
+      "id": "TCK-1004",
+      "title": "Laptop replacement request",
+      "customer": "Chris Walker",
+      "category": "Hardware",
+      "priority": "low",
+      "status": "closed",
+      "assignedTo": "Sofia Gomez",
+      "description": "Battery health is below standard and replacement hardware has been delivered.",
+      "createdAt": "2026-07-14T00:13:05.643811+00:00",
+      "updatedAt": "2026-07-17T08:13:47.744502+00:00",
+      "comments": [
+        {
+          "by": "Sofia Gomez",
+          "role": "agent",
+          "message": "Replacement completed and old asset returned to inventory.",
+          "at": "2026-07-17T03:43:05.643821+00:00"
+        },
+        {
+          "by": "Chris Walker",
+          "role": "customer",
+          "message": "Confirmed. The new laptop is working.",
+          "at": "2026-07-17T04:13:05.643827+00:00"
+        }
+      ],
+      "history": [
+        {
+          "by": "Chris Walker",
+          "message": "Created low priority ticket",
+          "at": "2026-07-14T00:13:05.643832+00:00"
+        },
+        {
+          "by": "Sofia Gomez",
+          "message": "Moved status from open to in progress",
+          "at": "2026-07-14T08:13:05.643838+00:00"
+        },
+        {
+          "by": "Sofia Gomez",
+          "message": "Moved status from in progress to resolved",
+          "at": "2026-07-17T02:13:05.643843+00:00"
+        },
+        {
+          "by": "Chris Walker",
+          "message": "Moved status from resolved to closed",
+          "at": "2026-07-17T04:13:05.643848+00:00"
+        },
+        {
+          "by": "Priya Shah",
+          "message": "Moved status from closed to open",
+          "at": "2026-07-17T08:13:42.015903+00:00"
+        },
+        {
+          "by": "Priya Shah",
+          "message": "Moved status from open to in progress",
+          "at": "2026-07-17T08:13:45.056703+00:00"
+        },
+        {
+          "by": "Priya Shah",
+          "message": "Moved status from in progress to resolved",
+          "at": "2026-07-17T08:13:46.054868+00:00"
+        },
+        {
+          "by": "Priya Shah",
+          "message": "Moved status from resolved to closed",
+          "at": "2026-07-17T08:13:47.744527+00:00"
+        }
+      ]
+    }
+  ]
+}

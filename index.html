@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Help Desk Ticketing System</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Application navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">HD</div>
+          <div>
+            <h1>ServiceDesk</h1>
+            <p>Support operations</p>
+          </div>
+        </div>
+
+        <section class="role-panel" aria-labelledby="role-title">
+          <h2 id="role-title">Current role</h2>
+          <div class="role-tabs" role="tablist" aria-label="Switch role">
+            <button class="role-tab" data-role="customer" type="button">Customer</button>
+            <button class="role-tab" data-role="agent" type="button">Agent</button>
+            <button class="role-tab" data-role="supervisor" type="button">Supervisor</button>
+          </div>
+          <p id="roleSummary" class="role-summary"></p>
+        </section>
+
+        <nav class="nav-stack" aria-label="Views">
+          <button class="nav-item active" data-view="dashboard" type="button">Dashboard</button>
+          <button class="nav-item" data-view="tickets" type="button">Tickets</button>
+          <button class="nav-item" data-view="new" type="button">New ticket</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button id="resetDemo" class="ghost-button" type="button">Reset workspace</button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Support operations console</p>
+            <h2>Help Desk Ticketing System</h2>
+          </div>
+          <div class="topbar-actions">
+            <label class="search-box">
+              <span>Search</span>
+              <input id="searchInput" type="search" placeholder="Ticket id, title, owner">
+            </label>
+            <button id="exportState" class="secondary-button" type="button">Export data</button>
+          </div>
+        </header>
+
+        <section id="dashboardView" class="view active-view" aria-labelledby="dashboard-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Live operations</p>
+              <h3 id="dashboard-title">Queue health</h3>
+            </div>
+          </div>
+          <div id="metricsGrid" class="metrics-grid"></div>
+          <div class="split-grid">
+            <section class="panel" aria-labelledby="sla-title">
+              <div class="panel-heading">
+                <h4 id="sla-title">SLA risk queue</h4>
+                <span class="panel-count" id="slaCount"></span>
+              </div>
+              <div id="slaList" class="stack-list"></div>
+            </section>
+            <section class="panel" aria-labelledby="activity-title">
+              <div class="panel-heading">
+                <h4 id="activity-title">Recent activity</h4>
+              </div>
+              <div id="activityFeed" class="activity-feed"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="ticketsView" class="view" aria-labelledby="tickets-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Case management</p>
+              <h3 id="tickets-title">Tickets</h3>
+            </div>
+            <div class="filters" aria-label="Ticket filters">
+              <select id="statusFilter" aria-label="Filter by status">
+                <option value="all">All statuses</option>
+                <option value="open">Open</option>
+                <option value="in progress">In progress</option>
+                <option value="resolved">Resolved</option>
+                <option value="closed">Closed</option>
+              </select>
+              <select id="priorityFilter" aria-label="Filter by priority">
+                <option value="all">All priorities</option>
+                <option value="urgent">Urgent</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+          </div>
+          <div class="workspace-grid">
+            <div id="ticketList" class="ticket-list" aria-label="Ticket list"></div>
+            <article id="ticketDetail" class="ticket-detail" aria-live="polite"></article>
+          </div>
+        </section>
+
+        <section id="newView" class="view" aria-labelledby="new-ticket-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Request intake</p>
+              <h3 id="new-ticket-title">Create support ticket</h3>
+            </div>
+          </div>
+          <form id="ticketForm" class="ticket-form">
+            <div class="form-grid">
+              <label>
+                Title
+                <input name="title" type="text" placeholder="Short issue summary" required>
+              </label>
+              <label>
+                Requester
+                <input name="customer" type="text" placeholder="Customer name" required>
+              </label>
+              <label>
+                Category
+                <select name="category" required>
+                  <option value="Account">Account</option>
+                  <option value="Billing">Billing</option>
+                  <option value="Hardware">Hardware</option>
+                  <option value="Software">Software</option>
+                  <option value="Network">Network</option>
+                </select>
+              </label>
+              <label>
+                Priority
+                <select name="priority" required>
+                  <option value="low">Low - 72h</option>
+                  <option value="medium" selected>Medium - 48h</option>
+                  <option value="high">High - 24h</option>
+                  <option value="urgent">Urgent - 8h</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Description
+              <textarea name="description" rows="6" placeholder="Describe the issue, expected result, and impact" required></textarea>
+            </label>
+            <div class="form-actions">
+              <button class="primary-button" type="submit">Create ticket</button>
+              <p id="formNotice" class="form-notice" role="status"></p>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+.venv
+__pycache__
+*.pyc
+.git
+.agents
+.codex
+data
+reports
+screenshots
+pathiq-ai-prototype
