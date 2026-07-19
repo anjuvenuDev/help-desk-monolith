@@ -10,6 +10,20 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <main id="loginView" class="login-screen">
+      <section class="login-intro" aria-label="ResolveDesk overview">
+        <div class="brand-block">
+          <div class="brand-mark">RD</div>
+          <div>
+            <p class="eyebrow">ResolveDesk</p>
+            <h1>Support work, organized.</h1>
+          </div>
+        </div>
+        <div class="intro-metrics">
+          <div><strong>RBAC</strong><span>Role-scoped workspaces</span></div>
+          <div><strong>SLA</strong><span>Risk and breach visibility</span></div>
+          <div><strong>Audit</strong><span>Every ticket action tracked</span></div>
+        </div>
+      </section>
       <section class="login-panel" aria-labelledby="loginTitle">
         <div class="brand-block">
           <div class="brand-mark">RD</div>
@@ -49,10 +63,10 @@
           </div>
         </div>
         <nav class="nav-stack" aria-label="Primary">
-          <button class="nav-item active" data-view="dashboard" type="button">Dashboard</button>
-          <button class="nav-item" data-view="tickets" type="button">Tickets</button>
-          <button class="nav-item" data-view="newTicket" type="button">New Ticket</button>
-          <button class="nav-item" data-view="users" type="button">Users</button>
+          <button class="nav-item active" data-view="dashboard" data-icon="▦" type="button">Dashboard</button>
+          <button class="nav-item" data-view="tickets" data-icon="☰" type="button">Tickets</button>
+          <button class="nav-item" data-view="newTicket" data-icon="＋" type="button">New Ticket</button>
+          <button class="nav-item" data-view="users" data-icon="◌" type="button">Users</button>
         </nav>
         <div class="sidebar-footer">
           <div class="identity-card">
@@ -71,7 +85,7 @@
           </div>
           <div class="topbar-actions">
             <input id="globalSearch" type="search" placeholder="Search tickets">
-            <button id="refreshButton" class="secondary-button" type="button">Refresh</button>
+            <button id="refreshButton" class="icon-button" type="button" aria-label="Refresh" title="Refresh">↻</button>
           </div>
         </header>
 
@@ -101,9 +115,22 @@
         </section>
 
         <section id="ticketsView" class="view">
-          <div class="toolbar">
-            <select id="statusFilter" aria-label="Status filter"></select>
-            <select id="priorityFilter" aria-label="Priority filter"></select>
+          <div class="queue-bar">
+            <div id="queueViews" class="queue-views" aria-label="Ticket queues">
+              <button class="queue-chip active" data-queue="all" type="button">All visible</button>
+              <button class="queue-chip" data-queue="mine" type="button">My open work</button>
+              <button class="queue-chip" data-queue="unassigned" type="button">Unassigned</button>
+              <button class="queue-chip" data-queue="priority" type="button">High priority</button>
+              <button class="queue-chip" data-queue="risk" type="button">SLA risk</button>
+            </div>
+            <div class="toolbar">
+              <select id="statusFilter" aria-label="Status filter"></select>
+              <select id="priorityFilter" aria-label="Priority filter"></select>
+            </div>
+          </div>
+          <div class="list-caption">
+            <strong>Ticket queue</strong>
+            <span id="ticketCount"></span>
           </div>
           <div class="ticket-workspace">
             <div id="ticketList" class="ticket-list"></div>

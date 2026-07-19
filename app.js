@@ -4,7 +4,8 @@ const appState = {
   tickets: [],
   dashboard: null,
   selectedTicketId: null,
-  currentView: "dashboard"
+  currentView: "dashboard",
+  queueView: "all"
 };
 
 const elements = {
@@ -14,6 +15,7 @@ const elements = {
   loginForm: document.querySelector("#loginForm"),
   loginNotice: document.querySelector("#loginNotice"),
   navItems: document.querySelectorAll(".nav-item"),
+  queueViews: document.querySelectorAll(".queue-chip"),
   userRoleLabel: document.querySelector("#userRoleLabel"),
   currentUserName: document.querySelector("#currentUserName"),
   currentUserEmail: document.querySelector("#currentUserEmail"),
@@ -29,6 +31,7 @@ const elements = {
   workloadGrid: document.querySelector("#workloadGrid"),
   statusFilter: document.querySelector("#statusFilter"),
   priorityFilter: document.querySelector("#priorityFilter"),
+  ticketCount: document.querySelector("#ticketCount"),
   ticketList: document.querySelector("#ticketList"),
   ticketDetail: document.querySelector("#ticketDetail"),
   ticketForm: document.querySelector("#ticketForm"),
@@ -71,6 +74,12 @@ function bindEvents() {
     });
   });
   elements.navItems.forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
+  elements.queueViews.forEach((button) => {
+    button.addEventListener("click", () => {
+      appState.queueView = button.dataset.queue;
+      renderTickets();
+    });
+  });
   elements.logoutButton.addEventListener("click", logout);
   elements.refreshButton.addEventListener("click", refreshCurrentView);
   elements.globalSearch.addEventListener("input", debounce(loadTickets, 180));
@@ -163,15 +172,17 @@ function renderDashboard() {
   const dashboard = appState.dashboard;
   if (!dashboard) return;
   const metrics = [
-    ["Active", dashboard.metrics.active, "Open, assigned, and in-progress work"],
-    ["Breached", dashboard.metrics.breached, "Tickets past target response time"],
-    ["Unassigned", dashboard.metrics.unassigned, "Work waiting for ownership"],
-    ["Total Visible", dashboard.metrics.total, "Tickets in your permission scope"]
+    ["Active workload", dashboard.metrics.active, "Open, assigned, and in-progress"],
+    ["SLA breached", dashboard.metrics.breached, "Past target response time"],
+    ["Unassigned", dashboard.metrics.unassigned, "Waiting for ownership"],
+    ["Visible tickets", dashboard.metrics.total, "In your permission scope"]
   ];
   elements.metricsGrid.innerHTML = metrics.map(([name, value, help]) => `
     <article class="metric-card">
-      <span>${name}</span>
-      <strong>${value}</strong>
+      <div>
+        <span>${name}</span>
+        <strong>${value}</strong>
+      </div>
       <p>${help}</p>
     </article>
   `).join("");
@@ -256,15 +267,24 @@ function hydrateTicketControls() {
 }
 
 function renderTickets() {
-  elements.ticketList.innerHTML = appState.tickets.length ? appState.tickets.map((ticket) => `
-    <button class="ticket-card ${ticket.id === appState.selectedTicketId ? "active" : ""}" data-ticket-id="${ticket.id}" type="button">
-      <span class="ticket-topline">
-        <strong>${escapeHtml(ticket.ticketNumber)}</strong>
-        <span class="badge priority-${ticket.priority}">${label(ticket.priority)}</span>
+  const tickets = queueTickets();
+  if (!tickets.some((ticket) => ticket.id === appState.selectedTicketId)) {
+    appState.selectedTicketId = tickets[0]?.id || null;
+  }
+  elements.queueViews.forEach((button) => button.classList.toggle("active", button.dataset.queue === appState.queueView));
+  elements.ticketCount.textContent = `${tickets.length} ${tickets.length === 1 ? "ticket" : "tickets"}`;
+  elements.ticketList.innerHTML = tickets.length ? tickets.map((ticket) => `
+    <button class="ticket-row ${ticket.id === appState.selectedTicketId ? "active" : ""}" data-ticket-id="${ticket.id}" type="button">
+      <span class="row-main">
+        <span class="row-subject">
+          <strong>${escapeHtml(ticket.title)}</strong>
+          <span>${escapeHtml(ticket.ticketNumber)}</span>
+        </span>
+        <span class="row-meta">${escapeHtml(ticket.customer.name)} · ${escapeHtml(ticket.category)} · Updated ${formatRelative(ticket.updatedAt)}</span>
       </span>
-      <span class="ticket-title">${escapeHtml(ticket.title)}</span>
-      <span class="ticket-meta">${escapeHtml(ticket.customer.name)} · ${escapeHtml(ticket.category)}</span>
-      <span class="ticket-footer">
+      <span class="row-owner">${ticket.assignedTo ? escapeHtml(ticket.assignedTo.name) : "Unassigned"}</span>
+      <span class="row-badges">
+        <span class="badge priority-${ticket.priority}">${label(ticket.priority)}</span>
         <span class="badge status-${ticket.status.replaceAll(" ", "-")}">${label(ticket.status)}</span>
         <span class="badge badge-${ticket.sla.state}">${ticket.sla.text}</span>
       </span>
@@ -282,7 +302,7 @@ function renderTickets() {
 
 async function renderTicketDetail() {
   if (!appState.selectedTicketId) {
-    elements.ticketDetail.innerHTML = `<div class="empty-state">Select a ticket.</div>`;
+    elements.ticketDetail.innerHTML = `<div class="empty-state">Select a ticket to open the workspace.</div>`;
     return;
   }
   const payload = await apiGet(`/api/tickets/${appState.selectedTicketId}`);
@@ -298,7 +318,7 @@ async function renderTicketDetail() {
   elements.ticketDetail.innerHTML = `
     <header class="detail-header">
       <div>
-        <p class="eyebrow">${escapeHtml(ticket.ticketNumber)} · ${escapeHtml(ticket.category)}</p>
+        <p class="eyebrow">${escapeHtml(ticket.ticketNumber)} · ${escapeHtml(ticket.category)} · ${escapeHtml(ticket.customer.name)}</p>
         <h3>${escapeHtml(ticket.title)}</h3>
         <div class="badge-row">
           <span class="badge priority-${ticket.priority}">${label(ticket.priority)}</span>
@@ -312,59 +332,83 @@ async function renderTicketDetail() {
       </div>
     </header>
 
-    <section class="detail-section">
-      <h4>Summary</h4>
-      ${canEdit ? editTicketForm(ticket) : `<p class="detail-copy">${escapeHtml(ticket.description)}</p>`}
-      <dl class="detail-grid">
-        <div><dt>Customer</dt><dd>${escapeHtml(ticket.customer.name)}</dd></div>
-        <div><dt>Assignee</dt><dd>${ticket.assignedTo ? escapeHtml(ticket.assignedTo.name) : "Unassigned"}</dd></div>
-        <div><dt>Created</dt><dd>${formatRelative(ticket.createdAt)}</dd></div>
-        <div><dt>Updated</dt><dd>${formatRelative(ticket.updatedAt)}</dd></div>
-      </dl>
-      ${canAssign ? `
-        <div class="assignment-row">
-          <select id="assignmentSelect">
-            <option value="">Unassigned</option>
-            ${assignees.map((user) => `<option value="${user.id}" ${ticket.assignedTo?.id === user.id ? "selected" : ""}>${escapeHtml(user.name)}</option>`).join("")}
-          </select>
-          <button id="assignmentButton" class="secondary-button" type="button">Update Assignee</button>
-        </div>
-      ` : ""}
-    </section>
-
-    <section class="detail-section">
-      <h4>Conversation</h4>
-      <div class="comment-list">
-        ${ticket.comments.length ? ticket.comments.map((comment) => `
-          <article class="comment">
-            <div class="comment-header">
-              <strong>${escapeHtml(comment.author.name)}</strong>
-              <span>${formatRelative(comment.createdAt)}</span>
-            </div>
-            <p>${escapeHtml(comment.message)}</p>
-            ${canDeleteComment && !comment.isDeleted ? `<button class="link-button" data-delete-comment="${comment.id}" type="button">Delete</button>` : ""}
-          </article>
-        `).join("") : `<div class="empty-state">No comments yet.</div>`}
-      </div>
-      ${canComment(ticket) ? `
-        <form id="commentForm" class="comment-form">
-          <textarea name="message" rows="3" required></textarea>
-          <button class="primary-button" type="submit">Add Comment</button>
-        </form>
-      ` : ""}
-    </section>
-
-    <section class="detail-section">
-      <h4>Audit History</h4>
-      <div class="history-list">
-        ${ticket.history.slice().reverse().map((entry) => `
-          <div class="history-row">
-            <span>${escapeHtml(entry.message)}</span>
-            <strong>${escapeHtml(entry.actor)} · ${formatRelative(entry.createdAt)}</strong>
+    <div class="workspace-detail-grid">
+      <main class="conversation-pane">
+        <section class="detail-section">
+          <div class="section-title">
+            <h4>Conversation</h4>
+            <span>${ticket.comments.length} ${ticket.comments.length === 1 ? "reply" : "replies"}</span>
           </div>
-        `).join("")}
-      </div>
-    </section>
+          <div class="comment-list">
+            <article class="comment customer-message">
+              <div class="comment-header">
+                <strong>${escapeHtml(ticket.customer.name)}</strong>
+                <span>${formatRelative(ticket.createdAt)}</span>
+              </div>
+              <p>${escapeHtml(ticket.description)}</p>
+            </article>
+            ${ticket.comments.length ? ticket.comments.map((comment) => `
+              <article class="comment">
+                <div class="comment-header">
+                  <strong>${escapeHtml(comment.author.name)}</strong>
+                  <span>${label(comment.author.role)} · ${formatRelative(comment.createdAt)}</span>
+                </div>
+                <p>${escapeHtml(comment.message)}</p>
+                ${canDeleteComment && !comment.isDeleted ? `<button class="link-button" data-delete-comment="${comment.id}" type="button">Delete</button>` : ""}
+              </article>
+            `).join("") : ""}
+          </div>
+          ${canComment(ticket) ? `
+            <form id="commentForm" class="comment-form">
+              <textarea name="message" rows="4" placeholder="Write a clear update for this ticket" required></textarea>
+              <div class="composer-actions">
+                <span>Visible in the ticket conversation</span>
+                <button class="primary-button" type="submit">Send Update</button>
+              </div>
+            </form>
+          ` : ""}
+        </section>
+
+        <section class="detail-section">
+          <div class="section-title">
+            <h4>Audit History</h4>
+            <span>${ticket.history.length} events</span>
+          </div>
+          <div class="history-list">
+            ${ticket.history.slice().reverse().map((entry) => `
+              <div class="history-row">
+                <span>${escapeHtml(entry.message)}</span>
+                <strong>${escapeHtml(entry.actor)} · ${formatRelative(entry.createdAt)}</strong>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      </main>
+
+      <aside class="properties-pane">
+        <section class="properties-card">
+          <h4>Ticket Properties</h4>
+          ${canEdit ? editTicketForm(ticket) : `<p class="detail-copy">${escapeHtml(ticket.description)}</p>`}
+          <dl class="property-list">
+            <div><dt>Customer</dt><dd>${escapeHtml(ticket.customer.name)}</dd></div>
+            <div><dt>Email</dt><dd>${escapeHtml(ticket.customer.email)}</dd></div>
+            <div><dt>Assignee</dt><dd>${ticket.assignedTo ? escapeHtml(ticket.assignedTo.name) : "Unassigned"}</dd></div>
+            <div><dt>SLA</dt><dd>${escapeHtml(ticket.sla.text)}</dd></div>
+            <div><dt>Created</dt><dd>${formatRelative(ticket.createdAt)}</dd></div>
+            <div><dt>Updated</dt><dd>${formatRelative(ticket.updatedAt)}</dd></div>
+          </dl>
+          ${canAssign ? `
+            <div class="assignment-row">
+              <select id="assignmentSelect">
+                <option value="">Unassigned</option>
+                ${assignees.map((user) => `<option value="${user.id}" ${ticket.assignedTo?.id === user.id ? "selected" : ""}>${escapeHtml(user.name)}</option>`).join("")}
+              </select>
+              <button id="assignmentButton" class="secondary-button" type="button">Assign</button>
+            </div>
+          ` : ""}
+        </section>
+      </aside>
+    </div>
   `;
 
   elements.ticketDetail.querySelectorAll("[data-status]").forEach((button) => {
@@ -379,6 +423,21 @@ async function renderTicketDetail() {
   elements.ticketDetail.querySelector("#ticketEditForm")?.addEventListener("submit", (event) => updateTicket(event, ticket.id));
   elements.ticketDetail.querySelectorAll("[data-delete-comment]").forEach((button) => {
     button.addEventListener("click", () => deleteComment(ticket.id, Number(button.dataset.deleteComment)));
+  });
+}
+
+function queueTickets() {
+  const active = (ticket) => ticket.status !== "closed";
+  const matchesMine = (ticket) => {
+    if (appState.user.role === "customer") return ticket.customer.id === appState.user.id && active(ticket);
+    return ticket.assignedTo?.id === appState.user.id && active(ticket);
+  };
+  return appState.tickets.filter((ticket) => {
+    if (appState.queueView === "mine") return matchesMine(ticket);
+    if (appState.queueView === "unassigned") return !ticket.assignedTo && active(ticket);
+    if (appState.queueView === "priority") return ["urgent", "high"].includes(ticket.priority) && active(ticket);
+    if (appState.queueView === "risk") return ["breached", "risk"].includes(ticket.sla.state) && active(ticket);
+    return true;
   });
 }
 
