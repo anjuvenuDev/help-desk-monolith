@@ -11,11 +11,24 @@
 
     <main id="loginView" class="login-screen">
       <section class="login-intro" aria-label="ResolveDesk overview">
-        <div class="brand-block">
-          <div class="brand-mark">RD</div>
-          <div>
-            <p class="eyebrow">ResolveDesk</p>
-            <h1>Support work, organized.</h1>
+        <div class="intro-content">
+          <div class="brand-block">
+            <div class="brand-mark">RD</div>
+            <div>
+              <p class="eyebrow">ResolveDesk</p>
+              <h1>Support work, organized.</h1>
+            </div>
+          </div>
+          <p class="intro-copy">A focused command center for queues, SLA risk, ownership, and every customer conversation.</p>
+          <div class="auth-preview" aria-hidden="true">
+            <div class="preview-topline">
+              <span></span>
+              <strong>Operations queue</strong>
+              <em>Live</em>
+            </div>
+            <div class="preview-row urgent"><b></b><span>Payroll portal access</span><strong>Urgent</strong></div>
+            <div class="preview-row"><b></b><span>VPN upload disconnect</span><strong>High</strong></div>
+            <div class="preview-row calm"><b></b><span>Invoice template label</span><strong>Medium</strong></div>
           </div>
         </div>
         <div class="intro-metrics">
@@ -25,6 +38,7 @@
         </div>
       </section>
       <section class="login-panel" aria-labelledby="loginTitle">
+        <div class="login-card-accent" aria-hidden="true"></div>
         <div class="brand-block">
           <div class="brand-mark">RD</div>
           <div>
@@ -32,6 +46,7 @@
             <h1 id="loginTitle">ResolveDesk</h1>
           </div>
         </div>
+        <p class="login-subtitle">Sign in to triage queues, update customers, and manage service desk ownership.</p>
         <form id="loginForm" class="login-form">
           <label>
             Email

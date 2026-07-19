@@ -387,18 +387,24 @@ async function renderTicketDetail() {
 
       <aside class="properties-pane">
         <section class="properties-card">
-          <h4>Ticket Properties</h4>
+          <div class="properties-heading">
+            <h4>Ticket Properties</h4>
+            <span>${escapeHtml(ticket.ticketNumber)}</span>
+          </div>
           ${canEdit ? editTicketForm(ticket) : `<p class="detail-copy">${escapeHtml(ticket.description)}</p>`}
           <dl class="property-list">
             <div><dt>Customer</dt><dd>${escapeHtml(ticket.customer.name)}</dd></div>
             <div><dt>Email</dt><dd>${escapeHtml(ticket.customer.email)}</dd></div>
             <div><dt>Assignee</dt><dd>${ticket.assignedTo ? escapeHtml(ticket.assignedTo.name) : "Unassigned"}</dd></div>
+            <div><dt>Status</dt><dd><span class="badge status-${ticket.status.replaceAll(" ", "-")}">${label(ticket.status)}</span></dd></div>
+            <div><dt>Priority</dt><dd><span class="badge priority-${ticket.priority}">${label(ticket.priority)}</span></dd></div>
             <div><dt>SLA</dt><dd>${escapeHtml(ticket.sla.text)}</dd></div>
             <div><dt>Created</dt><dd>${formatRelative(ticket.createdAt)}</dd></div>
             <div><dt>Updated</dt><dd>${formatRelative(ticket.updatedAt)}</dd></div>
           </dl>
           ${canAssign ? `
-            <div class="assignment-row">
+            <div class="assignment-block">
+              <label for="assignmentSelect">Assignment</label>
               <select id="assignmentSelect">
                 <option value="">Unassigned</option>
                 ${assignees.map((user) => `<option value="${user.id}" ${ticket.assignedTo?.id === user.id ? "selected" : ""}>${escapeHtml(user.name)}</option>`).join("")}
